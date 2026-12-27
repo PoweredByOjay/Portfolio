@@ -1,188 +1,236 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import logo from './assets/logo.png';
+import portrait from './assets/portrait.jpg';
+import Work from './components/Work.jsx';
+import { allWork, categories } from './portfolio.js';
+import { WHATSAPP_URL, categoryBlurbs, clients, experience, tools } from './content.js';
 
-const projects = [
-  {
-    id: 'payswift',
-    number: '01',
-    title: 'PaySwift',
-    type: 'Product design / Fintech app',
-    image: 'payswift-ui.jpg',
-    alt: 'PaySwift fintech app concept and mobile interface screens',
-    className: 'project-card--payswift',
-    gallery: ['payswift-ui.jpg'],
-    description: 'A clean, fast fintech app concept for everyday payments. The screens bring airtime, data, bills, transfers and transaction history into one straightforward mobile experience.',
-  },
-  {
-    id: 'logos',
-    number: '02',
-    title: 'Marks with personality',
-    type: 'Logo design / Selected identities',
-    image: 'logo-folio.jpg',
-    alt: 'A collection of logo identities created for ISEC, QIIT Technologies, Chops Thrillz and other brands',
-    className: 'project-card--logos',
-    gallery: ['logo-folio.jpg', 'logo-isec.png', 'logo-qiit.png', 'logo-abulor.png'],
-    description: 'A selection of identity marks created for different businesses and organisations, including ISEC, QIIT Technologies, Chops Thrillz, VerifyBuy and AbuLor Prestige Realty.',
-  },
-  {
-    id: 'identity',
-    number: '03',
-    title: 'QIIT, across the details',
-    type: 'Brand identity / QIIT Technologies',
-    image: 'qiit-identity.jpg',
-    alt: 'QIIT Technologies identity and brand applications',
-    className: 'project-card--identity',
-    gallery: ['qiit-identity.jpg', 'portfolio-21.jpg', 'portfolio-22.jpg', 'portfolio-23.jpg', 'portfolio-24.jpg', 'portfolio-25.jpg', 'portfolio-26.jpg', 'portfolio-27.jpg', 'portfolio-28.jpg', 'portfolio-29.jpg', 'portfolio-30.jpg', 'portfolio-31.jpg'],
-    description: 'A flexible identity for QIIT Technologies, carried through stationery, apparel, accessories and a wide range of brand touchpoints.',
-  },
-  {
-    id: 'campaigns',
-    number: '04',
-    title: 'Campaigns that get noticed',
-    type: 'Social / Print / Event design',
-    image: 'flyer-collection.jpg',
-    alt: 'A portfolio spread of campaign flyers for events, food, education and community projects',
-    className: 'project-card--campaigns',
-    gallery: ['flyer-collection.jpg', 'portfolio-11.jpg', 'portfolio-12.jpg', 'portfolio-13.jpg', 'portfolio-14.jpg', 'portfolio-15.jpg', 'portfolio-16.jpg', 'portfolio-17.jpg', 'portfolio-18.jpg', 'portfolio-19.jpg', 'portfolio-20.jpg'],
-    description: 'Promotional work across food, education, events and community campaigns. Each design gives the message a clear hierarchy and a distinct visual voice.',
-  },
-  {
-    id: 'travel',
-    number: '05',
-    title: 'Hello Sauri',
-    type: 'Digital design / Travel platform',
-    image: 'portfolio-32.jpg',
-    alt: 'Hello Sauri travel platform concept shown on desktop and mobile devices',
-    className: 'project-card--travel',
-    gallery: ['portfolio-32.jpg', 'portfolio-35.jpg'],
-    description: 'Visual design for a travel platform helping people discover affordable bus, train and flight tickets, along with events happening around them.',
-  },
+const NAV = [
+  ['Work', '#work'],
+  ['Services', '#services'],
+  ['About', '#about'],
 ];
 
-function Arrow({ diagonal = false }) {
-  return <span aria-hidden="true" className="arrow">{diagonal ? '↗' : '→'}</span>;
+function useReveal() {
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12 },
+    );
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 }
 
-function ProjectCard({ project, onOpen }) {
+function Header() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle('no-scroll', open);
+  }, [open]);
+
   return (
-    <button className={`project-card ${project.className}`} onClick={() => onOpen(project)} aria-label={`View ${project.title} project`}>
-      <span className="project-image-wrap">
-        <img src={`/work/${project.image}`} alt={project.alt} loading="lazy" />
-        <span className="project-open" aria-hidden="true"><Arrow diagonal /></span>
-      </span>
-      <span className="project-meta">
-        <span className="project-title-line"><span className="project-number">{project.number}</span><span className="project-title">{project.title}</span></span>
-        <span className="project-type">{project.type}</span>
-      </span>
-    </button>
+    <header className={`header${scrolled ? ' is-scrolled' : ''}${open ? ' is-open' : ''}`}>
+      <div className="header-inner">
+        <a href="#top" className="brand" onClick={() => setOpen(false)} aria-label="Ojay Graphics home">
+          <img src={logo} alt="" />
+          <span>David Ojongwa<small>Graphic designer</small></span>
+        </a>
+        <nav className="nav" aria-label="Main">
+          {NAV.map(([label, href]) => (
+            <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
+          ))}
+          <a className="btn btn-primary nav-cta" href="#contact" onClick={() => setOpen(false)}>
+            Let’s talk <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+        <button className="burger" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
+          <span /><span />
+        </button>
+      </div>
+    </header>
   );
 }
 
-function ProjectDialog({ project, onClose }) {
-  useEffect(() => {
-    if (!project) return undefined;
-    const onKey = (event) => event.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    document.body.classList.add('dialog-open');
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.classList.remove('dialog-open');
-    };
-  }, [project, onClose]);
-
-  if (!project) return null;
+function RotatingBadge() {
   return (
-    <div className="dialog-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="project-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-        <button className="dialog-close" onClick={onClose} aria-label="Close project details">×</button>
-        <div className="dialog-heading">
-          <div><p className="eyebrow">Selected work / {project.number}</p><h2 id="dialog-title">{project.title}</h2></div>
-          <p>{project.description}</p>
+    <svg className="badge-rotate" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <path id="circle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
+      </defs>
+      <text>
+        <textPath href="#circle">MAKE IT MATTER • OJAY GRAPHICS • </textPath>
+      </text>
+      <text x="60" y="70" textAnchor="middle" className="badge-star">✳</text>
+    </svg>
+  );
+}
+
+function Hero() {
+  const stats = [
+    ['4+', 'Years designing'],
+    [`${allWork.length}+`, 'Pieces shipped'],
+    [`${clients.length}+`, 'Brands served'],
+  ];
+  return (
+    <section className="hero shell" id="top">
+      <div className="hero-copy">
+        <p className="pill reveal"><span className="dot" /> Open for projects</p>
+        <h1 className="reveal">
+          Make a mark.<br />
+          <span className="grad">Mean something.</span>
+        </h1>
+        <p className="hero-intro reveal">
+          I’m David, a graphic designer turning ideas into bold brand identities, campaigns and digital experiences
+          under <strong>Ojay Graphics</strong>.
+        </p>
+        <div className="hero-actions reveal">
+          <a className="btn btn-primary" href="#work">View work <span aria-hidden="true">↓</span></a>
+          <a className="btn btn-ghost" href={WHATSAPP_URL} target="_blank" rel="noreferrer">Start a project <span aria-hidden="true">↗</span></a>
         </div>
-        <div className={`dialog-gallery dialog-gallery--${project.id}`}>
-          {project.gallery.map((image, index) => <img key={image} src={`/work/${image}`} alt={`${project.title}, view ${index + 1}`} loading={index > 2 ? 'lazy' : 'eager'} />)}
+        <dl className="stats reveal">
+          {stats.map(([n, l]) => (
+            <div key={l}><dt>{n}</dt><dd>{l}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div className="hero-visual reveal">
+        <div className="portrait">
+          <img src={portrait} alt="Portrait of graphic designer David Ojongwa" />
+          <span className="portrait-tag">Identity · Campaigns · Digital</span>
         </div>
-      </section>
+        <RotatingBadge />
+      </div>
+    </section>
+  );
+}
+
+function Marquee() {
+  const row = [...clients, ...clients];
+  return (
+    <div className="marquee" aria-label="Brands I have worked with">
+      <div className="marquee-track">
+        {row.map((c, i) => (
+          <span key={i} aria-hidden={i >= clients.length}>{c}<i>✳</i></span>
+        ))}
+      </div>
     </div>
   );
 }
 
-const experience = [
-  { name: '48 Media', years: '2026 — Present', detail: 'Visual assets, social graphics and promotional materials for brands and agency clients.' },
-  { name: 'Kech & Elle', years: '2025 — 2026', detail: 'Custom T-shirt designs for schools and institutions across Nigeria.' },
-  { name: 'Hello Sauri', years: '2023 — 2025', detail: 'Visual design for a travel platform and its ticketing and event discovery experience.' },
-  { name: 'Ignite Learning', years: '2022 — 2023', detail: 'Promotional and marketing design for education programmes and services.' },
-];
+function Services({ onPick }) {
+  return (
+    <section className="section shell" id="services">
+      <div className="section-head reveal">
+        <div>
+          <p className="label">Services</p>
+          <h2>What I<br /><span className="grad">do best.</span></h2>
+        </div>
+        <p className="section-intro">Every category below opens its own collection in the gallery.</p>
+      </div>
+      <div className="services">
+        {categories.map((c, i) => (
+          <a key={c.id} href="#work" className="service reveal" onClick={() => onPick(c.name)}>
+            <span className="service-img"><img src={c.cover} alt="" loading="lazy" /></span>
+            <span className="service-body">
+              <span className="service-num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="service-name">{c.name}</span>
+              {categoryBlurbs[c.name] && <span className="service-blurb">{categoryBlurbs[c.name]}</span>}
+              <span className="service-foot">
+                <span>{c.items.length} pieces</span>
+                <span className="service-arrow" aria-hidden="true">↗</span>
+              </span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <section className="section about" id="about">
+      <div className="shell">
+        <div className="about-grid">
+          <div className="reveal">
+            <p className="label">About me</p>
+            <h2>Ideas into <span className="grad">clear, bold</span> visual stories.</h2>
+          </div>
+          <div className="about-text reveal">
+            <p>
+              I’m David Ojongwa, a graphic designer with four years of experience. I turn ideas into clean, bold and
+              purposeful visuals, from logos and full brand identities to campaign flyers and app interfaces, with care
+              for both the message and the details.
+            </p>
+            <p className="edu"><span>Education</span>BSc Computer Science, Federal University of Kashere, 2021 — 2026</p>
+            <div className="tools">
+              {tools.map((t) => <span key={t} className="chip">{t}</span>)}
+            </div>
+          </div>
+        </div>
+        <div className="experience">
+          {experience.map((e) => (
+            <article key={e.name} className="exp reveal">
+              <span className="exp-years">{e.years}</span>
+              <h3>{e.name}</h3>
+              <p>{e.detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <section className="contact shell" id="contact">
+      <div className="contact-card reveal">
+        <p className="pill"><span className="dot" /> Available for new projects</p>
+        <h2>Let’s make<br /><span className="grad">it matter.</span></h2>
+        <p>Have a brand, campaign or product that needs a strong visual voice? Tell me about it.</p>
+        <a className="btn btn-primary btn-lg" href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+          Chat on WhatsApp <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <footer className="footer">
+        <a href="#top" className="brand"><img src={logo} alt="" /><span>Ojay Graphics</span></a>
+        <span>© {new Date().getFullYear()} David Ojongwa. All rights reserved.</span>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+    </section>
+  );
+}
 
 export default function App() {
-  const [activeProject, setActiveProject] = useState(null);
+  const [filter, setFilter] = useState('All');
+  useReveal();
   return (
     <>
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="Ojay Graphics home">
-          <img className="brand-logo" src="/work/ojay-logo.png" alt="Ojay" />
-          <span className="wordmark-copy">DAVID OJONGWA<span>GRAPHIC DESIGNER</span></span>
-        </a>
-        <nav className="main-nav" aria-label="Main navigation">
-          <a href="#work">Work <Arrow diagonal /></a>
-          <a href="#about">About <Arrow diagonal /></a>
-          <a className="nav-contact" href="#contact">Let’s talk <Arrow diagonal /></a>
-        </nav>
-      </header>
-
-      <main id="top">
-        <section className="hero page-shell">
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="status-dot" /> David Ojongwa / Ojay Graphics</p>
-            <h1>Make a mark.<br /><span className="hero-emphasis">Mean something.</span></h1>
-            <div className="hero-bottom">
-              <p className="hero-intro">I’m David, a graphic designer with four years of experience building clear, bold visual experiences.</p>
-              <a className="round-link" href="#work" aria-label="Explore selected work"><Arrow /></a>
-            </div>
-          </div>
-          <div className="hero-visual" aria-label="Portrait of the designer">
-            <div className="hero-photo-frame"><img src="/work/portfolio-04.jpg" alt="Portrait of graphic designer David Ojongwa" /></div>
-            <div className="hero-stamp"><span>MAKE<br />IT</span><strong>MATTER</strong><i>✳</i></div>
-            <div className="hero-note">Curious mind.<br />Careful craft.</div>
-            <span className="hero-side-label">IDENTITY / CAMPAIGNS / DIGITAL</span>
-          </div>
-          <div className="hero-index"><span>INDEPENDENT DESIGNER / 2026</span><span>SCROLL TO EXPLORE ↓</span></div>
-        </section>
-
-        <section className="work-section page-shell" id="work">
-          <div className="section-heading">
-            <div><p className="eyebrow">Selected projects / 2022—2026</p><h2>Work with a point<br className="desktop-break" /> of view<span className="hero-period">.</span></h2></div>
-            <p>Brand identities, campaigns and digital ideas made to connect clearly and leave a lasting impression.</p>
-          </div>
-          <div className="project-grid">{projects.map((project) => <ProjectCard key={project.id} project={project} onOpen={setActiveProject} />)}</div>
-          <div className="work-footnote"><span>IDENTITY / CAMPAIGN / PRODUCT / PRINT</span><span>DESIGNED WITH PURPOSE <i>✳</i></span></div>
-        </section>
-
-        <section className="about-section" id="about">
-          <div className="about-inner page-shell">
-            <p className="eyebrow">The person behind the pixels</p>
-            <div className="about-copy">
-              <h2>Ideas into<br /><em>clear, bold</em><br />visual stories.</h2>
-              <div className="about-aside"><span className="asterisk">✳</span><p>I’m David Ojongwa, a graphic designer with four years of experience. I turn ideas into clean, bold and purposeful visual experiences, with care for both the message and the details.</p><a href="#contact" className="text-link">Let’s make something good <Arrow diagonal /></a></div>
-            </div>
-            <div className="experience-block">
-              <div className="experience-label"><p className="eyebrow">Experience</p><span>Selected chapters</span></div>
-              <div className="experience-list">{experience.map((item) => <article className="experience-item" key={item.name}><h3>{item.name}</h3><span className="experience-years">{item.years}</span><p>{item.detail}</p></article>)}</div>
-            </div>
-            <div className="about-bottom">
-              <div className="education-line"><span>EDUCATION</span><p>BSc Computer Science <i> / </i> Federal University of Kashere <i> / </i> 2021—2026</p></div>
-              <div className="services-row"><span>TOOLS I WORK WITH</span><div><span>CorelDRAW</span><span>Photoshop</span><span>Figma</span><span>Canva</span><span>Illustrator</span></div></div>
-            </div>
-          </div>
-        </section>
-
-        <section className="contact-section page-shell" id="contact">
-          <div className="contact-top"><p className="eyebrow">Have a project in mind?</p><span className="contact-orbit">✳</span></div>
-          <h2>Let’s make<br /><span>it matter.</span></h2>
-          <a className="contact-cta" href="https://wa.me/2347066533073?text=Hello%20David%2C%20I%20have%20a%20design%20project%20in%20mind." target="_blank" rel="noreferrer">Start a WhatsApp conversation <Arrow diagonal /></a>
-          <footer className="site-footer"><a className="wordmark footer-wordmark" href="#top"><img className="brand-logo" src="/work/ojay-logo.png" alt="Ojay" /><span className="wordmark-copy">DAVID OJONGWA<span>GRAPHIC DESIGNER</span></span></a><span>© {new Date().getFullYear()} David Ojongwa / Ojay Graphics</span><a href="#top">Back to top ↑</a></footer>
-        </section>
+      <Header />
+      <main>
+        <Hero />
+        <Marquee />
+        <Services onPick={setFilter} />
+        <Work filter={filter} onFilter={setFilter} />
+        <About />
+        <Contact />
       </main>
-      <ProjectDialog project={activeProject} onClose={() => setActiveProject(null)} />
     </>
   );
 }
