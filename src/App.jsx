@@ -145,7 +145,7 @@ function Services({ onPick }) {
       <div className="services">
         {categories.map((c, i) => (
           <a key={c.id} href="#work" className="service reveal" onClick={() => onPick(c.name)}>
-            <span className="service-img"><img src={c.cover} alt="" loading="lazy" /></span>
+            <span className={`service-img ${['02 Logos', '03 Flyers'].includes(c.id) ? 'service-img--contain' : ''}`}><img src={c.cover} alt="" loading="lazy" /></span>
             <span className="service-body">
               <span className="service-num">{String(i + 1).padStart(2, '0')}</span>
               <span className="service-name">{c.name}</span>
