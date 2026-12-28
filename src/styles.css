@@ -287,7 +287,12 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.4); }
 .section-intro { max-width: 340px; color: var(--muted); }
 
 /* Services */
-.services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.services-carousel { overflow: hidden; width: calc(100% + (100vw - 100%) / 2); }
+.services-track { display: flex; width: max-content; animation: services-slide 42s linear infinite; }
+.services-group { display: flex; flex: none; gap: 16px; padding-right: 16px; }
+.services-carousel:hover .services-track,
+.services-carousel:focus-within .services-track { animation-play-state: paused; }
+.service { flex: 0 0 clamp(260px, 27vw, 360px); }
 .service {
   display: flex;
   flex-direction: column;
@@ -484,6 +489,7 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.4); }
 .hero .reveal:nth-child(5) { transition-delay: 0.32s; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes services-slide { to { transform: translateX(-50%); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes fade { from { opacity: 0; } }
@@ -495,7 +501,7 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.4); }
 
 /* Responsive */
 @media (max-width: 1080px) {
-  .services { grid-template-columns: repeat(2, 1fr); }
+  .service { flex-basis: clamp(270px, 42vw, 360px); }
   .experience { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -555,7 +561,8 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.4); }
   .hero-actions .btn { flex: 1; justify-content: center; }
   .stats { grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .stats dd { font-size: 12px; }
-  .services, .experience { grid-template-columns: 1fr; }
+  .service { flex-basis: min(82vw, 340px); }
+  .experience { grid-template-columns: 1fr; }
   .masonry { columns: 2; column-gap: 10px; }
   .tile { margin-bottom: 10px; }
   .tile-info small { display: none; }
@@ -567,6 +574,8 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.4); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .services-carousel { overflow-x: auto; }
+  .services-track { animation: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }

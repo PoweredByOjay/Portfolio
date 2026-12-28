@@ -142,21 +142,27 @@ function Services({ onPick }) {
         </div>
         <p className="section-intro">Every category below opens its own collection in the gallery.</p>
       </div>
-      <div className="services">
-        {categories.map((c, i) => (
-          <a key={c.id} href="#work" className="service reveal" onClick={() => onPick(c.name)}>
-            <span className={`service-img ${['02 Logos', '03 Flyers', '05 T-Shirts'].includes(c.id) ? 'service-img--contain' : ''}`}><img src={c.cover} alt="" loading="lazy" /></span>
-            <span className="service-body">
-              <span className="service-num">{String(i + 1).padStart(2, '0')}</span>
-              <span className="service-name">{c.name}</span>
-              {categoryBlurbs[c.name] && <span className="service-blurb">{categoryBlurbs[c.name]}</span>}
-              <span className="service-foot">
-                <span>{c.items.length} pieces</span>
-                <span className="service-arrow" aria-hidden="true">↗</span>
-              </span>
-            </span>
-          </a>
-        ))}
+      <div className="services-carousel" role="region" aria-label="Portfolio category carousel">
+        <div className="services-track">
+          {[false, true].map((duplicate) => (
+            <div className="services-group" key={duplicate ? 'duplicate' : 'original'} aria-hidden={duplicate || undefined}>
+              {categories.map((c, i) => (
+                <a key={c.id} href="#work" className="service" tabIndex={duplicate ? -1 : undefined} onClick={() => onPick(c.name)}>
+                  <span className={`service-img ${['02 Logos', '03 Flyers', '05 T-Shirts'].includes(c.id) ? 'service-img--contain' : ''}`}><img src={c.cover} alt="" loading="lazy" /></span>
+                  <span className="service-body">
+                    <span className="service-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="service-name">{c.name}</span>
+                    {categoryBlurbs[c.name] && <span className="service-blurb">{categoryBlurbs[c.name]}</span>}
+                    <span className="service-foot">
+                      <span>{c.items.length} pieces</span>
+                      <span className="service-arrow" aria-hidden="true">&#8599;</span>
+                    </span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
