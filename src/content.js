@@ -5,6 +5,7 @@ export const categoryBlurbs = {
   Branding: 'Identity systems carried across every touchpoint.',
   Logos: 'Marks with personality, built to last.',
   Flyers: 'Campaigns for events, food, education and community.',
+  'T-Shirts': 'Branded apparel and merchandise mockups.',
   'Digital Design': 'Apps and web experiences that feel effortless.',
 };
 

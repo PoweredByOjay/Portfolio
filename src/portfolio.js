@@ -14,6 +14,7 @@ const coverFiles = {
   '01 Branding': 'isec-office-wall.jpg',
   '02 Logos': 'ISEC.png',
   '03 Flyers': 'TechMinds-Cloud-Computing.jpg',
+  '05 T-Shirts': 'ISEC-T-Shirt-Magenta.jpg',
 };
 
 const byFolder = new Map();
